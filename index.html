@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verbo da Vida Brasília - Agendamento de Gabinetes</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+body{background:#F4F3EF;color:#222;font-size:15px;line-height:1.5}
+.wrap{max-width:600px;margin:0 auto;padding:1.25rem}
+.screen{display:none}.screen.active{display:block}
+.card{background:#fff;border:1px solid #E3E1DA;border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+h1{font-size:22px;font-weight:600;margin-bottom:4px}
+h2{font-size:18px;font-weight:600;margin-bottom:8px}
+h3{font-size:15px;font-weight:600;margin-bottom:8px}
+p.sub{color:#777;font-size:14px;margin-bottom:1rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border:1px solid #D8D6CE;border-radius:8px;background:#fff;color:#222;cursor:pointer;font-size:14px;width:100%;margin-bottom:8px}
+.btn:active{transform:scale(0.98)}
+.btn.primary{background:#185FA5;color:#fff;border-color:#185FA5}
+.btn.danger{background:#A32D2D;color:#fff;border-color:#A32D2D;width:auto;padding:6px 12px;font-size:12px;margin:0}
+.btn.success{background:#3B6D11;color:#fff;border-color:#3B6D11}
+.btn.sm{width:auto;padding:6px 12px;font-size:12px;margin:0}
+label{display:block;font-size:13px;color:#777;margin-bottom:4px}
+input,select{width:100%;padding:10px 12px;border:1px solid #D8D6CE;border-radius:8px;font-size:14px;margin-bottom:1rem;background:#fff;color:#222}
+.grid-rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:1rem 0}
+.room-card{background:#fff;border:1px solid #E3E1DA;border-radius:12px;padding:1rem;cursor:pointer;text-align:left}
+.room-card.no-click{cursor:default;opacity:0.6}
+.room-card.mine{border-color:#185FA5;border-width:2px;opacity:1}
+.room-num{font-weight:600;margin-bottom:6px}
+.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:100px;font-weight:500}
+.badge.free{background:#EAF3DE;color:#3B6D11}
+.badge.busy{background:#FCEBEB;color:#A32D2D}
+.badge.blocked{background:#FAEEDA;color:#854F0B}
+.session-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:0.5rem}
+.session-pick button{padding:10px 4px;border:1px solid #D8D6CE;border-radius:8px;background:#fff;cursor:pointer;font-size:13px;text-align:center}
+.session-pick button.active{background:#E6F1FB;border-color:#185FA5;color:#0C447C;font-weight:600}
+.session-pick button .d{font-size:11px;color:#888;display:block;margin-top:2px}
+.session-pick button.active .d{color:#185FA5}
+.legend{display:flex;gap:10px;font-size:12px;color:#777;margin:0.5rem 0;flex-wrap:wrap}
+.agenda-item{background:#F4F3EF;border-radius:8px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.agenda-item .who{font-size:14px;font-weight:600}
+.agenda-item .when{font-size:12px;color:#777;margin-top:2px}
+.empty{text-align:center;padding:1.5rem;color:#999;font-size:14px}
+.msg{padding:10px 14px;border-radius:8px;font-size:14px;margin-bottom:1rem;display:none}
+.msg.show{display:block}
+.msg.ok{background:#EAF3DE;color:#3B6D11}
+.msg.err{background:#FCEBEB;color:#A32D2D}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.tabs{display:flex;gap:4px;border-bottom:1px solid #E3E1DA;margin-bottom:1rem}
+.tab{padding:8px 14px;font-size:14px;cursor:pointer;border-bottom:2px solid transparent;color:#777;background:none;border-top:none;border-left:none;border-right:none}
+.tab.active{color:#185FA5;border-bottom-color:#185FA5;font-weight:600}
+.name-bar{display:flex;align-items:center;gap:8px;margin-bottom:1rem;background:#F4F3EF;border-radius:8px;padding:8px 12px;flex-wrap:wrap;font-size:13px}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:none;align-items:center;justify-content:center;padding:1rem;z-index:50}
+.modal{background:#fff;border-radius:12px;padding:1.25rem;width:100%;max-width:380px}
+.center{text-align:center}
+.loading{text-align:center;padding:2rem;color:#999}
+.app-header{display:flex;flex-direction:column;align-items:center;text-align:center;padding:1.25rem 0;margin-bottom:0.5rem}
+.app-header .logo{width:64px;height:64px;border-radius:12px;background:#185FA5;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;margin-bottom:10px}
+.app-header .church-name{font-size:18px;font-weight:700;color:#222}
+.app-header .system-name{font-size:13px;color:#777;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="s-entry" class="screen active">
+    <div class="app-header">
+      <div class="logo">VV</div>
+      <div class="church-name">Verbo da Vida Brasília</div>
+      <div class="system-name">Sistema de Agendamento de Gabinetes</div>
+    </div>
+    <div class="card">
+      <button class="btn primary" onclick="goPublic()">Reservar um gabinete</button>
+      <button class="btn" onclick="goGestorLogin()">Acesso do gestor</button>
+    </div>
+  </div>
+
+  <div id="s-name" class="screen">
+    <div class="center" style="margin:1.5rem 0">
+      <h2>Como você se chama?</h2>
+      <p class="sub">Para identificar sua reserva</p>
+    </div>
+    <div class="card">
+      <div id="name-msg" class="msg"></div>
+      <label>Seu nome</label>
+      <input id="inp-pubname" type="text" placeholder="Ex: Pr. André">
+      <button class="btn primary" onclick="confirmName()">Continuar</button>
+    </div>
+  </div>
+
+  <div id="s-public" class="screen">
+    <div class="app-header" style="padding:0.75rem 0">
+      <div class="logo" style="width:48px;height:48px;font-size:18px">VV</div>
+      <div class="church-name" style="font-size:16px">Verbo da Vida Brasília</div>
+      <div class="system-name">Sistema de Agendamento de Gabinetes</div>
+    </div>
+    <div class="topbar">
+      <h2>Reservar gabinete</h2>
+      <button class="btn sm" onclick="goEntry()">Voltar</button>
+    </div>
+    <div class="name-bar">
+      <span>Reservando como</span><strong id="pub-username"></strong>
+      <button class="btn sm" style="margin-left:auto" onclick="changeName()">Trocar</button>
+    </div>
+    <p class="sub" style="margin-bottom:6px">Escolha o culto/encontro</p>
+    <div class="session-pick" id="session-pick"></div>
+    <div class="legend">
+      <span><span class="badge free">●</span> Livre</span>
+      <span><span class="badge busy">●</span> Ocupado</span>
+      <span><span class="badge blocked">●</span> Bloqueado</span>
+    </div>
+    <div id="pub-loading" class="loading">Carregando...</div>
+    <div class="grid-rooms" id="pub-rooms-grid"></div>
+    <div style="margin-top:1.5rem">
+      <h3>Minhas reservas</h3>
+      <div id="pub-my-bookings"></div>
+    </div>
+  </div>
+
+  <div id="s-gestor-login" class="screen">
+    <div class="center" style="margin:1.5rem 0">
+      <h2>Acesso restrito</h2>
+      <p class="sub">Apenas para o gestor de espaços</p>
+    </div>
+    <div class="card">
+      <div id="glogin-msg" class="msg"></div>
+      <label>Senha</label>
+      <input id="inp-gpass" type="password" placeholder="••••••" onkeydown="if(event.key==='Enter')doGestorLogin()">
+      <button class="btn primary" onclick="doGestorLogin()">Entrar</button>
+      <button class="btn" onclick="goEntry()">Voltar</button>
+    </div>
+  </div>
+
+  <div id="s-gestor" class="screen">
+    <div class="topbar">
+      <div>
+        <h2>Painel do gestor</h2>
+      </div>
+      <button class="btn sm" onclick="logout()">Sair</button>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab(this,'g-tab-overview')">Visão geral</button>
+      <button class="tab" onclick="switchTab(this,'g-tab-all')">Reservas</button>
+      <button class="tab" onclick="switchTab(this,'g-tab-block')">Bloqueios</button>
+    </div>
+    <div id="g-tab-overview">
+      <p class="sub" style="margin-bottom:6px">Culto/encontro</p>
+      <div class="session-pick" id="g-session-pick"></div>
+      <button class="btn success" style="margin-top:0.75rem" onclick="openGestorBook()">Agendar por alguém</button>
+      <div id="g-loading" class="loading">Carregando...</div>
+      <div class="grid-rooms" id="g-rooms-grid"></div>
+    </div>
+    <div id="g-tab-all" style="display:none">
+      <div id="g-all-list"></div>
+    </div>
+    <div id="g-tab-block" style="display:none">
+      <div class="card">
+        <h3>Registrar bloqueio</h3>
+        <label>Gabinete</label>
+        <select id="block-room"><option value="">Selecione...</option></select>
+        <label>Culto/encontro</label>
+        <select id="block-session"></select>
+        <label>Motivo (opcional)</label>
+        <input type="text" id="block-reason" placeholder="Ex: manutenção">
+        <div id="block-msg" class="msg"></div>
+        <button class="btn danger" style="width:100%" onclick="doBlock()">Bloquear</button>
+      </div>
+      <h3>Bloqueios ativos</h3>
+      <div id="blocks-list"></div>
+    </div>
+  </div>
+
+</div>
+
+<div id="modal-overlay" class="modal-overlay">
+  <div class="modal">
+    <h3 id="modal-title"></h3>
+    <div id="book-msg" class="msg"></div>
+    <label>Gabinete</label>
+    <input id="bk-room" readonly>
+    <label>Culto/encontro</label>
+    <input id="bk-session" readonly>
+    <div id="bk-for-row" style="display:none">
+      <label>Nome de quem vai usar</label>
+      <input id="bk-for" placeholder="Ex: Líder Marcos">
+    </div>
+    <label>Pauta / motivo</label>
+    <input type="text" id="bk-reason" placeholder="Ex: aconselhamento familiar">
+    <p class="sub" style="margin-bottom:0.75rem">O gestor será notificado para separar a chave do espaço.</p>
+    <div style="display:flex;gap:8px">
+      <button class="btn" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn primary" style="flex:1" onclick="doBook()">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   CONFIGURAÇÃO - troque pela URL do seu Apps Script (/exec)
+   ========================================================= */
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwPCYnQatfPa0qQNFwhPATacfC6Ks2ZMUHTd203N1OfaEujWQ_Bis7Y9MR_A8fKzlXQTw/exec';
+
+const ROOMS = [1,2,3,4,5,6,7,8];
+let state = { reservas: [], bloqueios: [], liberacoes3: [] };
+let pubUser = null;
+let pubSession = null;
+let gSession = null;
+let selectedRoom = null;
+let gestorBooking = false;
+
+function pad(n){return n.toString().padStart(2,'0')}
+function toISO(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function fmtDM(d){return pad(d.getDate())+'/'+pad(d.getMonth()+1)}
+
+function nextSessions(){
+  const out=[];
+  const now=new Date();
+  for(let i=0;i<35;i++){
+    const d=new Date(now);
+    d.setDate(now.getDate()+i);
+    const dow=d.getDay();
+    if(dow===2) out.push({date:toISO(d),label:'Terça',time:'19h',disp:fmtDM(d)});
+    if(dow===0) out.push({date:toISO(d),label:'Domingo',time:'17h',disp:fmtDM(d)});
+  }
+  return out.slice(0,8).map(s=>({key:s.date+'|'+s.label+' '+s.time,...s}));
+}
+
+function sessionLabel(key){
+  const[date,rest]=key.split('|');
+  const[y,m,d]=date.split('-');
+  return rest+' · '+d+'/'+m;
+}
+
+/* ---------- Comunicação com o backend ---------- */
+async function apiGet(){
+  const res = await fetch(APPS_SCRIPT_URL);
+  return res.json();
+}
+async function apiPost(payload){
+  const res = await fetch(APPS_SCRIPT_URL, {
+    method:'POST',
+    body: JSON.stringify(payload)
+  });
+  return res.json();
+}
+async function refreshState(){
+  state = await apiGet();
+}
+
+/* ---------- Navegação ---------- */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function goEntry(){show('s-entry')}
+function changeName(){show('s-name')}
+
+async function goPublic(){
+  if(pubUser){
+    document.getElementById('pub-username').textContent=pubUser;
+    if(!pubSession) pubSession=nextSessions()[0].key;
+    renderSessionPicker();
+    show('s-public');
+    await loadPublic();
+  } else {
+    show('s-name');
+    setTimeout(()=>document.getElementById('inp-pubname').focus(),100);
+  }
+}
+
+function confirmName(){
+  const n=document.getElementById('inp-pubname').value.trim();
+  const msg=document.getElementById('name-msg');
+  if(!n){showMsg(msg,'Informe seu nome.','err');return}
+  pubUser=n;
+  goPublic();
+}
+
+async function loadPublic(){
+  document.getElementById('pub-loading').style.display='block';
+  document.getElementById('pub-rooms-grid').innerHTML='';
+  await refreshState();
+  document.getElementById('pub-loading').style.display='none';
+  renderPublicRooms();
+  renderMyBookings();
+}
+
+function goGestorLogin(){show('s-gestor-login');setTimeout(()=>document.getElementById('inp-gpass').focus(),100)}
+
+async function doGestorLogin(){
+  const p=document.getElementById('inp-gpass').value;
+  const msg=document.getElementById('glogin-msg');
+  msg.classList.remove('show');
+  const res = await apiPost({action:'login', senha:p});
+  if(!res.ok){showMsg(msg,'Senha incorreta.','err');return}
+  document.getElementById('inp-gpass').value='';
+  gSession=nextSessions()[0].key;
+  fillBlockSelects();
+  renderGSessionPicker();
+  show('s-gestor');
+  await loadGestor();
+}
+
+async function loadGestor(){
+  document.getElementById('g-loading').style.display='block';
+  document.getElementById('g-rooms-grid').innerHTML='';
+  await refreshState();
+  document.getElementById('g-loading').style.display='none';
+  renderGestorRooms();
+  renderAllBookings();
+  renderBlocks();
+}
+
+function logout(){show('s-entry')}
+
+function switchTab(btn,tabId){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  ['g-tab-overview','g-tab-all','g-tab-block'].forEach(t=>{
+    document.getElementById(t).style.display=t===tabId?'block':'none';
+  });
+  if(tabId==='g-tab-all')renderAllBookings();
+  if(tabId==='g-tab-block')renderBlocks();
+}
+
+/* ---------- Seletor de encontros ---------- */
+function renderSessionPicker(){
+  const sessions=nextSessions();
+  const c=document.getElementById('session-pick');
+  c.innerHTML='';
+  sessions.forEach(s=>{
+    const b=document.createElement('button');
+    b.className=s.key===pubSession?'active':'';
+    b.innerHTML=`${s.label} ${s.time}<span class="d">${s.disp}</span>`;
+    b.onclick=()=>{pubSession=s.key;renderSessionPicker();renderPublicRooms();};
+    c.appendChild(b);
+  });
+}
+function renderGSessionPicker(){
+  const sessions=nextSessions();
+  const c=document.getElementById('g-session-pick');
+  c.innerHTML='';
+  sessions.forEach(s=>{
+    const b=document.createElement('button');
+    b.className=s.key===gSession?'active':'';
+    b.innerHTML=`${s.label} ${s.time}<span class="d">${s.disp}</span>`;
+    b.onclick=()=>{gSession=s.key;renderGSessionPicker();renderGestorRooms();};
+    c.appendChild(b);
+  });
+}
+
+/* ---------- Status / renderização ---------- */
+function getStatus(roomId,sessionKey){
+  if(state.bloqueios.some(b=>b.gabinete==roomId&&b.encontro===sessionKey))return'blocked';
+  if(state.reservas.some(r=>r.gabinete==roomId&&r.encontro===sessionKey))return'busy';
+  if(roomId===3 && !state.liberacoes3.some(l=>l.encontro===sessionKey))return'blocked';
+  return'free';
+}
+function stLabel(s){return s==='free'?'Livre':s==='busy'?'Ocupado':'Bloqueado'}
+
+function renderPublicRooms(){
+  const g=document.getElementById('pub-rooms-grid');
+  g.innerHTML='';
+  ROOMS.forEach(id=>{
+    const st=getStatus(id,pubSession);
+    const bk=state.reservas.find(r=>r.gabinete==id&&r.encontro===pubSession);
+    const d=document.createElement('div');
+    const isMine = bk && bk.nome===pubUser;
+    d.className='room-card'+(st!=='free'?' no-click':'')+(isMine?' mine':'');
+    let extra='';
+    if(bk) extra=`<p style="font-size:11px;color:${isMine?'#0C447C':'#888'};margin-top:6px;font-weight:${isMine?'600':'400'}">${isMine?'Você':bk.nome}</p>`;
+    d.innerHTML=`<div class="room-num">Gabinete ${id}</div><span class="badge ${st}">${stLabel(st)}</span>${extra}`;
+    if(st==='free') d.onclick=()=>openBook(id);
+    g.appendChild(d);
+  });
+}
+
+function renderGestorRooms(){
+  const g=document.getElementById('g-rooms-grid');
+  g.innerHTML='';
+  ROOMS.forEach(id=>{
+    const st=getStatus(id,gSession);
+    const bk=state.reservas.find(r=>r.gabinete==id&&r.encontro===gSession);
+    const bl=state.bloqueios.find(b=>b.gabinete==id&&b.encontro===gSession);
+    const d=document.createElement('div');
+    d.className='room-card no-click';
+    let extra='';
+    if(bk) extra=`<p style="font-size:11px;color:#888;margin-top:6px">${bk.nome}</p>`;
+    if(bl) extra=`<p style="font-size:11px;color:#888;margin-top:6px">${bl.motivo||'Bloqueado'}</p>`;
+    if(id===3){
+      const liberado = state.liberacoes3.some(l=>l.encontro===gSession);
+      extra += `<p style="font-size:11px;color:#888;margin-top:4px">Bloqueado por padrão</p>
+        <button class="btn sm" style="width:100%;margin-top:6px" onclick="toggleRoom3(${liberado})">${liberado?'Bloquear novamente':'Liberar para este encontro'}</button>`;
+    }
+    d.innerHTML=`<div class="room-num">Gabinete ${id}</div><span class="badge ${st}">${stLabel(st)}</span>${extra}`;
+    g.appendChild(d);
+  });
+}
+
+async function toggleRoom3(currentlyLiberado){
+  const action = currentlyLiberado ? 'block3' : 'unblock3';
+  const res = await apiPost({action, encontro:gSession});
+  if(!res.ok){alert(res.error||'Erro ao atualizar Gabinete 3.');return}
+  state = res.state;
+  renderGestorRooms();
+}
+
+function renderMyBookings(){
+  const d=document.getElementById('pub-my-bookings');
+  const mine=state.reservas.filter(r=>r.nome===pubUser);
+  if(!mine.length){d.innerHTML='<div class="empty">Nenhuma reserva registrada</div>';return}
+  d.innerHTML='';
+  mine.forEach(b=>{
+    const el=document.createElement('div');
+    el.className='agenda-item';
+    el.innerHTML=`<div><div class="who">Gabinete ${b.gabinete}</div>
+      <div class="when">${sessionLabel(b.encontro)}${b.motivo?' · '+b.motivo:''}</div></div>`;
+    d.appendChild(el);
+  });
+  const note=document.createElement('p');
+  note.className='sub';
+  note.style.marginTop='8px';
+  note.textContent='Para alterar ou cancelar uma reserva, fale com o gestor de espaços.';
+  d.appendChild(note);
+}
+
+function renderAllBookings(){
+  const d=document.getElementById('g-all-list');
+  if(!state.reservas.length){d.innerHTML='<div class="empty">Nenhuma reserva</div>';return}
+  d.innerHTML='';
+  [...state.reservas].sort((a,b)=>a.encontro.localeCompare(b.encontro)).forEach(b=>{
+    const el=document.createElement('div');
+    el.className='agenda-item';
+    el.innerHTML=`<div><div class="who">${b.nome}</div>
+      <div class="when">Gabinete ${b.gabinete} · ${sessionLabel(b.encontro)}${b.motivo?' · '+b.motivo:''}</div></div>
+      <button class="btn danger" onclick="cancelBooking(${b.id})">Cancelar</button>`;
+    d.appendChild(el);
+  });
+}
+
+function renderBlocks(){
+  const d=document.getElementById('blocks-list');
+  if(!state.bloqueios.length){d.innerHTML='<div class="empty">Nenhum bloqueio ativo</div>';return}
+  d.innerHTML='';
+  state.bloqueios.forEach(b=>{
+    const el=document.createElement('div');
+    el.className='agenda-item';
+    el.innerHTML=`<div><div class="who">Gabinete ${b.gabinete}</div>
+      <div class="when">${sessionLabel(b.encontro)}${b.motivo?' · '+b.motivo:''}</div></div>
+      <button class="btn sm" onclick="removeBlock(${b.id})">Liberar</button>`;
+    d.appendChild(el);
+  });
+}
+
+function fillBlockSelects(){
+  const r=document.getElementById('block-room');
+  r.innerHTML='<option value="">Selecione...</option>';
+  ROOMS.forEach(id=>r.innerHTML+=`<option value="${id}">Gabinete ${id}</option>`);
+  const s=document.getElementById('block-session');
+  s.innerHTML='';
+  nextSessions().forEach(ses=>s.innerHTML+=`<option value="${ses.key}">${sessionLabel(ses.key)}</option>`);
+}
+
+/* ---------- Modal de reserva ---------- */
+function openBook(roomId){
+  selectedRoom=roomId;gestorBooking=false;
+  document.getElementById('modal-title').textContent='Reservar gabinete '+roomId;
+  document.getElementById('bk-room').value='Gabinete '+roomId;
+  document.getElementById('bk-session').value=sessionLabel(pubSession);
+  document.getElementById('bk-reason').value='';
+  document.getElementById('bk-for-row').style.display='none';
+  document.getElementById('book-msg').classList.remove('show');
+  document.getElementById('modal-overlay').style.display='flex';
+}
+
+function openGestorBook(){
+  gestorBooking=true;
+  selectedRoom=ROOMS.find(id=>getStatus(id,gSession)==='free')||ROOMS[0];
+  document.getElementById('modal-title').textContent='Agendar em nome de alguém';
+  document.getElementById('bk-room').value='Gabinete '+selectedRoom;
+  document.getElementById('bk-session').value=sessionLabel(gSession);
+  document.getElementById('bk-reason').value='';
+  document.getElementById('bk-for').value='';
+  document.getElementById('bk-for-row').style.display='block';
+  document.getElementById('book-msg').classList.remove('show');
+  document.getElementById('modal-overlay').style.display='flex';
+}
+
+function closeModal(){document.getElementById('modal-overlay').style.display='none'}
+
+async function doBook(){
+  const reason=document.getElementById('bk-reason').value.trim();
+  const msg=document.getElementById('book-msg');
+  const session=gestorBooking?gSession:pubSession;
+  let who=gestorBooking?document.getElementById('bk-for').value.trim():pubUser;
+  if(!who){showMsg(msg,'Informe o nome de quem vai usar.','err');return}
+
+  const res = await apiPost({action:'book', gabinete:selectedRoom, nome:who, encontro:session, motivo:reason});
+  if(!res.ok){showMsg(msg,res.error||'Erro ao reservar.','err');return}
+  state = res.state;
+  closeModal();
+  if(gestorBooking){renderGestorRooms();renderAllBookings();}
+  else{renderPublicRooms();renderMyBookings();}
+}
+
+/* ---------- Bloqueios ---------- */
+async function doBlock(){
+  const room=parseInt(document.getElementById('block-room').value);
+  const session=document.getElementById('block-session').value;
+  const reason=document.getElementById('block-reason').value.trim();
+  const msg=document.getElementById('block-msg');
+  if(!room||!session){showMsg(msg,'Selecione gabinete e encontro.','err');return}
+
+  const res = await apiPost({action:'block', gabinete:room, encontro:session, motivo:reason});
+  if(!res.ok){showMsg(msg,res.error||'Erro ao bloquear.','err');return}
+  state = res.state;
+  showMsg(msg,'Bloqueio registrado.','ok');
+  renderBlocks();renderGestorRooms();
+  document.getElementById('block-room').value='';
+  document.getElementById('block-reason').value='';
+}
+
+/* ---------- Cancelamentos ---------- */
+async function cancelBooking(id){
+  const res = await apiPost({action:'cancel', id});
+  if(!res.ok)return;
+  state = res.state;
+  renderAllBookings();renderGestorRooms();
+}
+
+async function removeBlock(id){
+  const res = await apiPost({action:'unblock', id});
+  if(!res.ok)return;
+  state = res.state;
+  renderBlocks();renderGestorRooms();
+}
+
+function showMsg(el,t,type){el.textContent=t;el.className='msg show '+type}
+</script>
+</body>
+</html>
