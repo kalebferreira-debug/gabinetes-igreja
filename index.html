@@ -289,7 +289,8 @@ function goGestorLogin(){show('s-gestor-login');setTimeout(()=>document.getEleme
 
 async function doGestorLogin(){
   const p=document.getElementById('inp-gpass').value;
-  const msg=document.getElementById('glogin-msg');
+  const msg=document.getElementById('glogin-msg');;
+    showMsg(msg,'Verificando...','ok');
   msg.classList.remove('show');
   const res = await apiPost({action:'login', senha:p});
   if(!res.ok){showMsg(msg,'Senha incorreta.','err');return}
@@ -494,6 +495,7 @@ async function doBook(){
   const session=gestorBooking?gSession:pubSession;
   let who=gestorBooking?document.getElementById('bk-for').value.trim():pubUser;
   if(!who){showMsg(msg,'Informe o nome de quem vai usar.','err');return}
+  showMsg(msg,'Salvando...','ok');
 
   const res = await apiPost({action:'book', gabinete:selectedRoom, nome:who, encontro:session, motivo:reason});
   if(!res.ok){showMsg(msg,res.error||'Erro ao reservar.','err');return}
@@ -510,6 +512,7 @@ async function doBlock(){
   const reason=document.getElementById('block-reason').value.trim();
   const msg=document.getElementById('block-msg');
   if(!room||!session){showMsg(msg,'Selecione gabinete e encontro.','err');return}
+  showMsg(msg,'Salvando...','ok');
 
   const res = await apiPost({action:'block', gabinete:room, encontro:session, motivo:reason});
   if(!res.ok){showMsg(msg,res.error||'Erro ao bloquear.','err');return}
